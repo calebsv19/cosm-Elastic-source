@@ -1,0 +1,9 @@
+field	value
+source_remote	shared-upstream
+source_branch	main
+source_commit	60084f90564105983c7c74e862a299d8b6775347
+source_tree	dd353949b8ee96c9cdf345b603f8c12748ec57a1
+integration_mode	vendored-subtree
+subtree_prefix	third_party/codework_shared
+sync_tool	bin/update_shared_subtrees.sh
+sync_method	archive

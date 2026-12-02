@@ -1,0 +1,8 @@
+#ifndef CONNECTED_MECHANICS_SIM_APP_RESOURCES_H
+#define CONNECTED_MECHANICS_SIM_APP_RESOURCES_H
+
+const char *connected_mechanics_sim_resource_root(void);
+const char *connected_mechanics_sim_mechanics_visual_resource_root(void);
+void connected_mechanics_sim_prepare_font_resources(void);
+
+#endif

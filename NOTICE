@@ -1,0 +1,15 @@
+Cosm Elastic
+Copyright (c) 2026 Caleb S. V.
+
+Elastic first-party desktop source, the included visual asset, and the
+project-owned examples are
+distributed under the Apache License, Version 2.0. See LICENSE.
+
+The separate public fabriC inputs retain their original license and notices.
+They include cJSON (MIT) and Lato and Montserrat (SIL Open Font License 1.1).
+The Live 3D build uses selected collision and rigid-body source from the
+published Cosm Collide 0.2.1 archive under Apache-2.0. The dependency tool
+preserves the upstream notices. See SOURCE.json for the exact pins.
+
+SDL2, SDL2_ttf, Vulkan, MoltenVK and the Khronos validation layer are
+separate native dependencies with their own terms.

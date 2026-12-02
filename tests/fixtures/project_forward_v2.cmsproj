@@ -1,0 +1,13 @@
+CMS_PROJECT 2.0
+project.id=future-fixture
+units=SI
+world.scale=1
+camera.target=0,0,0
+camera.orientation=0,0
+camera.scale=1
+layout.ratios=0.2,0.75,0.82
+display.theme=dark
+display.grid=1
+scene.count=0
+experiment.count=0
+import.policy=none

@@ -1,0 +1,13 @@
+{
+  "schema": "cms_live3d_initial_v3",
+  "speed": 0.02,
+  "stiffness": 1,
+  "contact": true,
+  "cloth_only": false,
+  "adjacent": false,
+  "offset_m": 0,
+  "tangent_mps": 0,
+  "patch": true,
+  "gravity_mps2": 9.81,
+  "drop_height_m": 0.01
+}

@@ -1,0 +1,8 @@
+#ifndef CONNECTED_MECHANICS_DEFORMABLE_H
+#define CONNECTED_MECHANICS_DEFORMABLE_H
+#include "connected_mechanics_sim/mechanics/mechanics_world.h"
+bool connected_mechanics_sim_deformable_project(const ConnectedMechanicsCompiledWorld *, ConnectedMechanicsWorldState *, size_t, double);
+bool connected_mechanics_sim_seed_tension_rope(ConnectedMechanicsDynamicAssembly *);
+bool connected_mechanics_sim_seed_bending_strand(ConnectedMechanicsDynamicAssembly *);
+bool connected_mechanics_sim_seed_soft_patch(ConnectedMechanicsDynamicAssembly *);
+#endif

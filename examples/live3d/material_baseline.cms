@@ -1,0 +1,22 @@
+{
+  "schema": "cms_live3d_initial_v5",
+  "speed": 0.02,
+  "stiffness": 1,
+  "contact": true,
+  "cloth_only": false,
+  "adjacent": false,
+  "offset_m": 0,
+  "tangent_mps": 0,
+  "patch": true,
+  "gravity_mps2": 9.81,
+  "drop_height_m": 0.01,
+  "supported": true,
+  "placement_x_m": 0.04,
+  "placement_z_m": 0,
+  "contact_substeps": 64,
+  "material_explicit": true,
+  "stretch_n_m": 50,
+  "shear_n_m": 20,
+  "bending_nm": 5e-05,
+  "damping_per_s": 1
+}

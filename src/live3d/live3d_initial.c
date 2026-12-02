@@ -1,0 +1,28 @@
+#include "live3d_internal.h"
+#include "core_io.h"
+#include "../../third_party/codework_shared/shape/external/cjson/cJSON.h"
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+bool cms_live3d_params_valid(CmsLive3dParams p){return (p.material_demo==0||(p.material_demo<=4&&p.cloth_only&&!p.contact&&p.material_explicit))&&cms_live3d_material_valid(p)&&isfinite(p.speed)&&p.speed>=.02&&p.speed<=1&&isfinite(p.stiffness)&&p.stiffness>=.25&&p.stiffness<=4&&isfinite(p.offset_m)&&fabs(p.offset_m)<=(p.patch?.24:.06)&&isfinite(p.tangent_mps)&&fabs(p.tangent_mps)<=.3&&isfinite(p.gravity_mps2)&&isfinite(p.drop_height_m)&&((p.gravity_mps2==0&&p.drop_height_m==0)||(p.gravity_mps2>=.1&&p.gravity_mps2<=9.81&&p.drop_height_m>=.0035&&p.drop_height_m<=.02&&p.patch&&!p.cloth_only))&&isfinite(p.placement_x_m)&&isfinite(p.placement_z_m)&&((!p.supported&&p.placement_x_m==0&&p.placement_z_m==0&&p.contact_substeps==0)||(p.supported&&p.patch&&!p.cloth_only&&p.gravity_mps2>0&&p.offset_m==0&&fabs(p.placement_x_m)<=.18&&fabs(p.placement_z_m)<=.18&&(p.contact_substeps==8||p.contact_substeps==16||p.contact_substeps==32||p.contact_substeps==64)))&&!(p.patch&&p.adjacent)&&(!p.cloth_only||(!p.patch&&!p.adjacent&&p.offset_m==0&&p.tangent_mps==0));}
+bool cms_live3d_initial_save(CmsLive3dParams p,const char *path){
+ if(!path||!cms_live3d_params_valid(p))return false;char text[1200];int n=snprintf(text,sizeof(text),"{\"schema\":\"%s\",\"speed\":%.17g,\"stiffness\":%.17g,\"contact\":%s,\"cloth_only\":%s,\"adjacent\":%s,\"offset_m\":%.17g,\"tangent_mps\":%.17g,\"patch\":%s,\"gravity_mps2\":%.17g,\"drop_height_m\":%.17g,\"supported\":%s,\"placement_x_m\":%.17g,\"placement_z_m\":%.17g,\"contact_substeps\":%u,\"material_explicit\":%s,\"stretch_n_m\":%.17g,\"shear_n_m\":%.17g,\"bending_nm\":%.17g,\"damping_per_s\":%.17g}",p.material_demo?"cms_live3d_initial_v6":"cms_live3d_initial_v5",p.speed,p.stiffness,p.contact?"true":"false",p.cloth_only?"true":"false",p.adjacent?"true":"false",p.offset_m,p.tangent_mps,p.patch?"true":"false",p.gravity_mps2,p.drop_height_m,p.supported?"true":"false",p.placement_x_m,p.placement_z_m,p.contact_substeps,p.material_explicit?"true":"false",p.material.stretch_n_m,p.material.shear_n_m,p.material.bending_nm,p.material.damping_per_s);
+ if(p.material_demo&&n>0&&(size_t)n<sizeof(text)){int extra=snprintf(text+n-1,sizeof(text)-(size_t)n+1,",\"material_demo\":%u}",p.material_demo);if(extra<0||(size_t)extra>=sizeof(text)-(size_t)n+1)return false;n+=extra-1;}
+ return n>0&&(size_t)n<sizeof(text)&&core_io_write_all_atomic(path,text,(size_t)n).code==CORE_OK;
+}
+/* Shared by initial source and restart admission. Missing legacy extensions are
+ * handled only by the caller of the v1 restart parser. */
+bool cms_live3d_decode_params(const cJSON *v,bool extended,bool patch_field,bool drop_field,bool support_field,bool material_field,bool demo_field,CmsLive3dParams *p){
+ const cJSON *s=cJSON_GetObjectItemCaseSensitive(v,"speed"),*k=cJSON_GetObjectItemCaseSensitive(v,"stiffness"),*c=cJSON_GetObjectItemCaseSensitive(v,"contact"),*h=cJSON_GetObjectItemCaseSensitive(v,"cloth_only");
+ if(!cJSON_IsNumber(s)||!cJSON_IsNumber(k)||!cJSON_IsBool(c)||!cJSON_IsBool(h))return false;
+ *p=(CmsLive3dParams){.speed=s->valuedouble,.stiffness=k->valuedouble,.contact=cJSON_IsTrue(c),.cloth_only=cJSON_IsTrue(h)};
+ if(extended){const cJSON *a=cJSON_GetObjectItemCaseSensitive(v,"adjacent"),*o=cJSON_GetObjectItemCaseSensitive(v,"offset_m"),*t=cJSON_GetObjectItemCaseSensitive(v,"tangent_mps");if(!cJSON_IsBool(a)||!cJSON_IsNumber(o)||!cJSON_IsNumber(t))return false;p->adjacent=cJSON_IsTrue(a);p->offset_m=o->valuedouble;p->tangent_mps=t->valuedouble;}
+ if(patch_field){const cJSON *a=cJSON_GetObjectItemCaseSensitive(v,"patch");if(!cJSON_IsBool(a))return false;p->patch=cJSON_IsTrue(a);}
+ if(drop_field){const cJSON *g=cJSON_GetObjectItemCaseSensitive(v,"gravity_mps2"),*height=cJSON_GetObjectItemCaseSensitive(v,"drop_height_m");if(!cJSON_IsNumber(g)||!cJSON_IsNumber(height))return false;p->gravity_mps2=g->valuedouble;p->drop_height_m=height->valuedouble;}
+ if(support_field){const cJSON *a=cJSON_GetObjectItemCaseSensitive(v,"supported"),*x=cJSON_GetObjectItemCaseSensitive(v,"placement_x_m"),*z=cJSON_GetObjectItemCaseSensitive(v,"placement_z_m"),*n=cJSON_GetObjectItemCaseSensitive(v,"contact_substeps");if(!cJSON_IsBool(a)||!cJSON_IsNumber(x)||!cJSON_IsNumber(z)||!cJSON_IsNumber(n)||!isfinite(n->valuedouble)||n->valuedouble<0||n->valuedouble>64||floor(n->valuedouble)!=n->valuedouble)return false;p->supported=cJSON_IsTrue(a);p->placement_x_m=x->valuedouble;p->placement_z_m=z->valuedouble;p->contact_substeps=(unsigned)n->valuedouble;}
+ if(material_field){const cJSON *flag=cJSON_GetObjectItemCaseSensitive(v,"material_explicit");if(!cJSON_IsBool(flag))return false;p->material_explicit=cJSON_IsTrue(flag);const char *keys[]={"stretch_n_m","shear_n_m","bending_nm","damping_per_s"};double *values[]={&p->material.stretch_n_m,&p->material.shear_n_m,&p->material.bending_nm,&p->material.damping_per_s};for(unsigned i=0;i<4;i++){const cJSON *n=cJSON_GetObjectItemCaseSensitive(v,keys[i]);if(!cJSON_IsNumber(n))return false;*values[i]=n->valuedouble;}}
+ if(demo_field){const cJSON *n=cJSON_GetObjectItemCaseSensitive(v,"material_demo");if(!cJSON_IsNumber(n)||!isfinite(n->valuedouble)||n->valuedouble<1||n->valuedouble>4||floor(n->valuedouble)!=n->valuedouble)return false;p->material_demo=(unsigned)n->valuedouble;}
+ return cms_live3d_params_valid(*p);
+}
+bool cms_live3d_unique_keys(const cJSON *v){if(!cJSON_IsObject(v))return false;for(const cJSON *a=v->child;a;a=a->next)for(const cJSON *b=a->next;b;b=b->next)if(!strcmp(a->string,b->string))return false;return true;}

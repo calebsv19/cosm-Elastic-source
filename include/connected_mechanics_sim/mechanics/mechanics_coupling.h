@@ -1,0 +1,14 @@
+#ifndef CONNECTED_MECHANICS_COUPLING_H
+#define CONNECTED_MECHANICS_COUPLING_H
+#include "connected_mechanics_sim/mechanics/mechanics_scene.h"
+#include "connected_mechanics_sim/mechanics/mechanics_world.h"
+bool connected_mechanics_sim_coupling_project(const ConnectedMechanicsMixedScene2D *,const ConnectedMechanicsCompiledWorld *,ConnectedMechanicsWorldState *,ConnectedMechanicsRigidWorldState *,double);
+bool connected_mechanics_sim_coupled_step(const ConnectedMechanicsMixedScene2D *,const ConnectedMechanicsCompiledWorld *,ConnectedMechanicsWorldState *,ConnectedMechanicsWorldScratch *,ConnectedMechanicsDynamicRuntime *,ConnectedMechanicsRigidWorldState *,double);
+bool connected_mechanics_sim_seed_coupled_rope(ConnectedMechanicsDynamicAssembly *);
+bool connected_mechanics_sim_seed_coupled_body(ConnectedMechanicsRigidWorld *);
+void connected_mechanics_sim_coupling_seed_attachment(ConnectedMechanicsMixedScene2D *);
+struct ConnectedMechanicsAppContext;
+bool connected_mechanics_sim_coupling_active(const struct ConnectedMechanicsAppContext *);
+bool connected_mechanics_sim_coupling_sweep(const ConnectedMechanicsMixedScene2D *,const ConnectedMechanicsCompiledWorld *,ConnectedMechanicsWorldState *,ConnectedMechanicsRigidWorldState *,double,double [CONNECTED_MECHANICS_COUPLING_CAPACITY][2]);
+bool connected_mechanics_sim_coupling_configure_preset(ConnectedMechanicsMixedScene2D *);
+#endif
